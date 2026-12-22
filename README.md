@@ -2,6 +2,8 @@
 
 A design for AR glasses that close into VR: one hollow lens per eye, 98° of view, about 60 grams on paper. **Nothing has been built.** Everything here is computed.
 
+**[See it live](https://rodrigosiboldi.com/doble)**
+
 `site/` is the interactive page. Serve it with any static server, for example `python -m http.server -d site`.
 
 ## Check the results
