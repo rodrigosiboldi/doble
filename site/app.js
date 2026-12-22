@@ -1,0 +1,34 @@
+import { blur, bent, trace, sag } from './optics.js'; import { zoom } from './zoom.js';
+const $ = i => document.getElementById(i), O = await (await fetch('data/optics.json')).json(), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const line = (a, c, w, x = '') => `<path d="${a.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(2) + ' ' + (-p[1]).toFixed(2)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${x}/>`;
+
+// 1. Street or inside: world light times transmission, plus the picture, with the computed brightness.
+{ const cv = $('v'), g = cv.getContext('webgl'), ring = document.querySelector('.ticks');
+  if (!g) { cv.outerHTML = '<img id="v" src="data/street.jpg" alt="A shopping arcade">'; } else {
+    const sh = (t, s) => { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); return o; }, pr = g.createProgram();
+    g.attachShader(pr, sh(g.VERTEX_SHADER, 'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));
+    g.attachShader(pr, sh(g.FRAGMENT_SHADER, 'precision mediump float;varying vec2 u;uniform sampler2D a,b;uniform float w,i,e;void main(){vec3 m=pow(texture2D(a,u).rgb,vec3(2.2))*w,n=pow(texture2D(b,u).rgb,vec3(2.2))*i+i*.004;gl_FragColor=vec4(pow(min((m+n)*e,1.),vec3(1./2.2)),1.);}'));
+    g.linkProgram(pr); g.useProgram(pr); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); const l = g.getAttribLocation(pr, 'p'); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, 2, g.FLOAT, false, 0, 0);
+    const U = n => g.getUniformLocation(pr, n), uw = U('w'), ui = U('i'), ue = U('e'); g.uniform1i(U('b'), 1); let n = 0;
+    const draw = () => { const c = $('c').value / 100; ring.style.setProperty('--x', `${(.5 - c) * 720}px`); if (n < 2) return; const at = .9 * Math.pow(.002 / .9, c), w = 1200 * .25 * at, i = 185; g.uniform1f(uw, w); g.uniform1f(ui, i); g.uniform1f(ue, 1 / Math.max(w, i * .85)); g.drawArrays(g.TRIANGLES, 0, 3); };
+    let mine = true; ['street', 'space'].forEach((s, k) => { const m = new Image; m.onload = () => { g.activeTexture(g.TEXTURE0 + k); g.bindTexture(g.TEXTURE_2D, g.createTexture()); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, m); for (const [q, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, q, v); n++; draw(); if (n === 2 && !calm) show(); }; m.src = `data/${s}.jpg`; });
+    // closes once by itself, so people see what the ring does; any touch takes over
+    const show = () => { const t0 = performance.now() + 1100, f = t => { if (!mine) return; const k = Math.max(0, Math.min(1, (t - t0) / 3400)); $('c').value = 8 + 86 * (k * k * (3 - 2 * k)); draw(); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+    $('c').addEventListener('input', () => { mine = false; draw(); }); addEventListener('pointerdown', () => { mine = false; }, { once: true }); } }
+
+// 2. Bend the lens.
+{ const words = b => b < 1.2 ? 'as sharp as your eye' : b < 2.5 ? 'slightly soft' : b < 6 ? 'blurry' : 'unreadable';
+  const paint = () => { const kd = $('d').value / 100, ks = $('s').value / 100, R = blur(bent(O, kd, ks)), L = R.lens, prof = (z, s, m) => Array.from({ length: 49 }, (_, i) => { const x = -m + 2 * m * i / 48; return [x, z - sag(x * x, s)]; });
+    const zs = L.relief + L.gap; let h = '<circle cx="0" cy="8.5" r="11.6" fill="#f3f1ec"/><circle cx="0" cy="-.6" r="2" fill="#0b0c0e"/>';
+    const shell = prof(zs, L.shell, 24.5), film = prof(zs + L.thick, L.film, 24.5), dome = prof(L.relief, L.dome, 16.6), din = dome.map(p => [p[0], p[1] - .8]);
+    const area = (a, b, c) => `<path d="${[...a, ...[...b].reverse()].map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(2) + ' ' + (-p[1]).toFixed(2)).join('')}Z" fill="${c}"/>`; h += area(shell, film, '#6d747b') + area(din, dome, '#8f969d') + line(film, '#f3f1ec', .3);
+    for (const a of [-36, -18, 0, 18, 36]) for (const px of [-1.5, 0, 1.5]) { const r = trace(L, a, px), k = .9, q = [...r.path, [r.p[0] + r.d[0] * k, 0, r.p[2] + r.d[2] * k]].map(p => [p[0], p[2]]); if (q.flat().every(v => Math.abs(v) < 60)) h += line(q, '#ff4b3a', .17, 'opacity=".85"'); }
+    const cen = (z, s, n) => { const c = z - 1 / s[0]; return Number.isFinite(c) && c > -13 && c < 40 ? `<circle cx="0" cy="${-c}" r=".85" fill="none" stroke="#1769c9" stroke-width=".4"/><text x="${n ? 1.8 : -1.8}" y="${-c + .7}" text-anchor="${n ? 'start' : 'end'}" style="fill:#0b0c0e;font-size:1.75px">${n ? 'shell' : 'dome'}</text>` : ''; }; h += cen(L.relief, L.dome, 0) + cen(zs, L.shell, 1); $('r').innerHTML = h;
+    const at = [0, 3, 5].map(i => R.blur[i]); $('e').innerHTML = ['Straight ahead', '24° to the side', '40° to the side'].map((t, i) => `<div style="padding:0"><span style="filter:blur(${Math.min(22, at[i] * .95 - .25 > 0 ? at[i] * .95 - .25 : 0).toFixed(2)}px)">EFPT</span></div>`).join('') + ['Straight ahead', '24° to the side', '40° to the side'].map((t, i) => `<small>${t}: ${at[i].toFixed(1)} arcmin</small>`).join('');
+    const worst = Math.max(...R.blur), c1 = L.relief - 1 / L.dome[0], c2 = zs - 1 / L.shell[0]; $('say').textContent = `At its worst the picture is ${words(worst)}: ${worst.toFixed(1)} arc minutes of blur. ` + (worst < 1.2 ? 'Both blue circles, the centres of the shells, sit together inside your eye.' : !(c1 > -13) ? 'The centre of the dome is far behind your eye. Curve it and watch the blue circle arrive.' : 'Bring the two blue circles, the centres of the shells, close together inside the eye.'); };
+  let q = 0; const ask = () => { if (!q) q = requestAnimationFrame(() => { q = 0; paint(); }); }, go = (d, s) => { const a = +$('d').value, b = +$('s').value, t0 = performance.now(), f = t => { const k = calm ? 1 : Math.min(1, (t - t0) / 900), e = k * k * (3 - 2 * k); $('d').value = a + (d - a) * e; $('s').value = b + (s - b) * e; paint(); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+  for (const i of ['d', 's']) $(i).addEventListener('input', ask); $('flat').addEventListener('click', () => go(0, 100)); $('mine').addEventListener('click', () => go(100, 100)); paint(); }
+
+// 3. Projector lens, 4. zoom.
+{ const Q = O.projector, C = ['#ff4b3a', '#f3f1ec', '#8ec5ff', '#ffd27a', '#9fe0b0', '#e3a8ff'], sh = a => a.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + -p[1]).join(''); $('p').innerHTML = Q.lentes.map(e => `<path d="${sh([...e[0], ...[...e[1]].reverse()])}Z" fill="#6d747b" fill-opacity=".55" stroke="#f3f1ec" stroke-width=".04"/>`).join('') + Q.rayos.map((a, i) => line(a, C[Math.floor(i / 3) % 6], .04)).join('') + line(Q.panel, '#f3f1ec', .2) + '<text x="11.35" y="-3.25" style="font-size:.5px">Panel</text><text x="-3.2" y="-4.2" style="font-size:.5px">To the film</text>'; }
+zoom(O.section);

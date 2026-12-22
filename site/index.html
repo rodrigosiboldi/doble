@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doble: AR glasses that close into VR</title>
+<meta name="description" content="A design for 60-gram glasses that show you the street, then close and put you somewhere else. Bend the lens, zoom into the film, and see what still doesn't work.">
+<meta name="author" content="Rodrigo Siboldi"><meta name="theme-color" content="#0b0c0e">
+<meta property="og:title" content="Doble: AR glasses that close into VR"><meta property="og:description" content="One hollow lens, about 60 grams on paper. Bend it, zoom into it, and see what still doesn't work."><meta property="og:image" content="data/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap"><link rel="stylesheet" href="style.css"></head><body>
+<header id="top"><canvas id="v" width="1600" height="1061" role="img" aria-label="A shopping arcade with a spaceship floating in it. As the lens closes, the arcade goes dark and only the ship and Saturn remain."></canvas>
+<div class="t"><h1>Doble</h1><p>Glasses that show you the street, then close and put you somewhere else.</p></div>
+<div class="ring"><div class="ticks" aria-hidden="true"></div><i aria-hidden="true"></i><span>Street</span><input id="c" type="range" min="0" max="100" value="8" aria-label="From seeing the street to being inside"><span>Inside</span></div></header>
+<main>
+<section class="lead"><p class="big">Today you pick one: light glasses with a small picture, or a headset that blocks the world. Doble is a design for both in one pair, at about 60 grams.</p>
+<p>Nothing has been built. Everything here is computed, and every result can be checked in the code. The picture above uses the brightness and contrast I calculated for a shaded street.</p></section>
+
+<section id="bend"><div class="txt"><h2>Bend the lens yourself</h2><p>The lens is two thin plastic shells with air between them. The picture bounces between the two and grows until it fills your view.</p>
+<label for="d">Inner dome<input id="d" type="range" min="0" max="150" value="0"></label><label for="s">Outer shell<input id="s" type="range" min="80" max="125" value="100"></label>
+<div class="btn"><button id="flat" type="button">Flat dome</button><button id="mine" type="button">Doble</button></div>
+<p id="say" aria-live="polite"></p></div>
+<div><svg id="r" viewBox="-36 -36 72 50" role="img" aria-label="Section of the lens with traced rays"></svg><div class="chart" id="e" aria-label="How sharp an eye chart looks at three viewing angles"></div></div></section>
+
+<section class="wide"><img src="data/worn.jpg" alt="A bust wearing dark glasses with a thick bar along the brow" loading="lazy"><div class="cap"><h2>Everything points at your eye</h2><p>Both shells are centred on nearly the same spot, about five millimetres behind your pupil. Light from the picture meets them within 8° of head-on, wherever you look. That keeps the image sharp and keeps the polarisation clean, and the polarisation is what lets one lens be a window and a magnifier at once.</p></div></section>
+
+<section id="zoom"><h2>Zoom in until you see light waves</h2><p>Drawn to scale, from the whole lens to the fringes that make the invisible screen.</p>
+<div class="btn" role="group" aria-label="What to look at"><button type="button" data-k="lam" aria-pressed="true">The film</button><button type="button" data-k="esp" aria-pressed="false">The half mirror</button><button type="button" data-k="dom" aria-pressed="false">The dome</button></div>
+<canvas id="z" height="600" role="img" aria-label="Section of the lens, drawn to scale, zooming in"></canvas><div class="pair"><span>Far</span><input id="zz" type="range" min="0" max="1000" value="0" aria-label="Zoom"><span>Very close</span></div><p id="zt" aria-live="polite"></p></section>
+
+<section class="two"><figure><img src="data/parts.jpg" alt="The lens taken apart: dimmer, film, shell, dome, side seal and two projectors" loading="lazy"><figcaption>Dimmer, film, shell, dome and a side seal you can take off. Two projectors per eye hide in the brow bar.</figcaption></figure>
+<figure class="lens"><svg id="p" viewBox="-3.4 -4.9 16.2 9.8" role="img" aria-label="Section of the projector lens with traced rays"></svg><figcaption>The projector lens: four plastic elements in an 11 by 8.5 mm barrel. It has to draw a sharp picture from two to five centimetres away, almost sideways, onto a curved film.</figcaption></figure></section>
+
+<section><h2>Against what exists</h2><table><thead><tr><th></th><th>Doble</th><th>Meta VR Glasses</th><th>Xreal Aura</th></tr></thead><tbody>
+<tr><td>Status</td><td>Computed design</td><td>Announced for 2027</td><td>On sale</td></tr><tr><td>Weight on your head</td><td>about 60 g</td><td>about 100 g</td><td>under 95 g</td></tr><tr><td>Field of view</td><td>98°</td><td>70°</td><td>70°</td></tr><tr><td>Seeing the world</td><td>Directly</td><td>Through cameras</td><td>Directly</td></tr><tr><td>Sharpness, pixels per degree</td><td>15 in the centre, 10 at the edge</td><td>about 34</td><td>not checked</td></tr></tbody></table>
+<p class="note">Doble loses on sharpness, clearly. My figure already includes the projector’s blur; Meta’s is panel pixels divided by field of view. About 47 of the 60 grams are estimates based on similar parts. The battery and computer go in a pocket: roughly 210 grams more.</p></section>
+
+<section><h2>What could still kill it</h2><ol class="kill"><li><b>The film.</b> It must return light without scrambling its polarisation. In theory it gets 1 to 2% wrong at 50°. I found no measurement of this, and I’m asking the people who could make one.</li><li><b>Blacks look grey.</b> In a bright scene I get 24:1 contrast, and 10:1 in the worst spot.</li><li><b>Sunlight.</b> At 140 to 230 nits, the picture washes out in full sun unless the lens darkens.</li><li><b>Night.</b> Open, the lens lets through about a quarter of the light, like sunglasses.</li><li><b>Your forehead.</b> The brow bar clears the skin of my test bust by 1 to 2 mm.</li></ol></section>
+
+<section class="cols"><div><h2>What isn’t mine</h2><p>The core idea exists. Meta <a href="https://patents.google.com/patent/US10989928B2/en">patented</a> a see-through folded lens with a holographic screen and a side projector. NVIDIA <a href="https://research.nvidia.com/publication/2017-11_near-eye-varifocal-augmented-reality-display-using-see-through-screens">built</a> a related prototype in 2017. A group in Zaragoza has <a href="https://doi.org/10.1016/j.optlastec.2021.107303">recorded</a> a film very close to the one I need.</p><p>What I haven’t found published is the hollow version, two thin shells with air between. That isn’t a formal patent search.</p></div>
+<div><h2>How it was made</h2><p>I’m not an optics engineer. I direct AI agents, and this is what came out of pointing them at one hard question.</p><p>They got things wrong along the way: a polariser on the wrong face, projectors that ruined the contrast, and a claim about the curves that failed its own test. Each one is fixed here because something was checked twice.</p></div></section>
+
+<section class="end"><h2>See a mistake? Tell me.</h2><p class="big"><a href="mailto:rodrisiboldi@gmail.com?subject=Doble">rodrisiboldi@gmail.com</a></p><p>Rodrigo Siboldi. You’re welcome to look at the design and the code and run them. To use any of it, write to me first: all rights reserved.</p></section>
+</main><script type="module" src="app.js"></script></body></html>
